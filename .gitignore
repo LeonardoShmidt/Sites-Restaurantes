@@ -1,0 +1,10 @@
+# Configuração local do Claude/servidor de testes
+.claude/
+
+# Rascunhos antigos (dados já migrados ou a migrar para restaurantes/)
+clientes/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.tmp
