@@ -4,6 +4,9 @@
 # Rascunhos antigos (dados já migrados ou a migrar para restaurantes/)
 clientes/
 
+# Cópia clonada por engano dentro do projeto (pode apagar a pasta)
+Sites Restaurantes/
+
 # Sistema
 .DS_Store
 Thumbs.db
