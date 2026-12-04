@@ -18,11 +18,28 @@
   set("[data-mapa]", (el) => (el.src = `https://www.google.com/maps?q=${encodeURIComponent(S.mapsQuery)}&output=embed`));
   set("[data-hero]", (el) => { el.src = S.hero; if (S.heroAlt) el.alt = S.heroAlt; });
 
+  /* Textos fixos do molde que cada restaurante pode trocar (config: textos) */
+  if (S.textos) set("[data-txt]", (el) => { const v = S.textos[el.dataset.txt]; if (v) el.textContent = v; });
+
+  /* iFood (config: ifood). Com link vira botão; sem link, mostra o aviso escrito no config. */
+  if (S.ifood) set("[data-ifood]", (el) => {
+    el.hidden = false;
+    if (/^https?:\/\//.test(S.ifood)) el.href = S.ifood;
+    else { el.removeAttribute("href"); el.removeAttribute("target"); el.textContent = S.ifood; el.classList.add("pendente"); }
+  });
+
   const word = document.querySelector("[data-nome-split]");
   const marca = S.nomeCurto || S.nome;
   word.parentElement.setAttribute("aria-label", S.nome);
-  word.innerHTML = [...marca].map((c) => `<span class="ch" aria-hidden="true">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
-  if (marca.length > 8) word.parentElement.style.fontSize = `clamp(3.4rem, ${Math.round(150 / marca.length)}vw, 18rem)`;
+  const letras = (t) => [...t].map((c) => `<span class="ch" aria-hidden="true">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+  if (S.nomeEmLinhas) {
+    // Nome com mais de uma palavra: cada palavra numa linha (config: nomeEmLinhas)
+    word.innerHTML = marca.split(" ").map((p) => `<span class="linha">${letras(p)}</span>`).join("");
+    word.parentElement.classList.add("em-linhas");
+  } else {
+    word.innerHTML = letras(marca);
+    if (marca.length > 8) word.parentElement.style.fontSize = `clamp(3.4rem, ${Math.round(150 / marca.length)}vw, 18rem)`;
+  }
 
   /* Prova social: nota do Google e faixa de preço */
   const A = S.avaliacao;
@@ -103,7 +120,7 @@
     tabs.querySelectorAll(".tab").forEach((b, j) => { b.setAttribute("aria-selected", j === i); b.tabIndex = j === i ? 0 : -1; });
     lista.setAttribute("aria-labelledby", `tab-${i}`);
     lista.innerHTML = S.cardapio[cats[i]].map(([n, d, p]) =>
-      `<article class="prato"><h3>${esc(n)}</h3><p>${esc(d)}</p>${p ? `<span class="preco">${esc(p)}</span>` : ""}</article>`).join("");
+      `<article class="prato"><h3>${esc(n)}</h3><p>${esc(d)}</p>${p ? `<span class="preco${/^PENDENTE/.test(p) ? " pendente" : ""}">${esc(p)}</span>` : ""}</article>`).join("");
     lista.classList.remove("troca"); if (animar) { void lista.offsetWidth; lista.classList.add("troca"); }
   };
   tabs.addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) mostra([...tabs.children].indexOf(b), true); });
@@ -147,18 +164,14 @@
     }));
   }
 
-  // Entrada: letras sobem, a janela da foto abre um pouco
+  // Entrada: a foto acende devagar e as letras sobem
   const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
   tl.from(".hero-word .ch", { yPercent: 110, opacity: 0, duration: 1.4, stagger: 0.06 })
-    .from(".hero-window", { clipPath: "inset(50% 50% 50% 50% round 200px)", duration: 1.6 }, 0.2)
+    .from(".hero-window", { opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
     .from(".hero-foot > *", { y: 16, opacity: 0, duration: 1, stagger: 0.1 }, 0.9);
 
-  // Ao rolar: a janela se abre até virar a sala inteira
-  gsap.to(".hero-window", {
-    clipPath: "inset(0% 0% 0% 0% round 4px)", ease: "none",
-    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom 30%", scrub: true }
-  });
-  gsap.to(".hero-window img", { scale: 1, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+  // Ao rolar: a foto desce um pouco mais devagar que a página (parallax leve)
+  gsap.to(".hero-window img", { yPercent: 10, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
   gsap.to(".hero-word", { yPercent: -30, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 
   // Parallax discreto na foto da história
