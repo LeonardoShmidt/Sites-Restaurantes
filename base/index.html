@@ -19,11 +19,13 @@
     var t = (window.SITE && SITE.tema) || {}, r = document.documentElement.style;
     var map = { bg: "--bg", bg2: "--bg2", texto: "--texto", papel: "--papel", papelTexto: "--papel-txt",
       acento: "--acento", acentoHover: "--acento-hover", acentoTexto: "--acento-txt", detalhe: "--detalhe",
-      displayPeso: "--display-peso", tracking: "--tracking" };
+      displayPeso: "--display-peso", tracking: "--tracking", raio: "--raio", rotuloTamanho: "--rotulo-tam" };
     for (var k in map) if (t[k] != null) r.setProperty(map[k], t[k]);
     if (t.display) r.setProperty("--serif", '"' + t.display + '", Georgia, serif');
     if (t.corpo) r.setProperty("--sans", '"' + t.corpo + '", system-ui, sans-serif');
     if (t.caixaAlta) r.setProperty("--caixa", "uppercase");
+    if (t.rotulo) r.setProperty("--rotulo", '"' + t.rotulo + '", system-ui, sans-serif');
+    if (t.rotuloCaixaAlta) r.setProperty("--rotulo-caixa", "uppercase");
     var f = document.createElement("link"); f.rel = "stylesheet";
     f.href = "https://fonts.googleapis.com/css2?" + (t.fontes || "family=Gloock&family=Figtree:wght@400;500;600") + "&display=swap";
     document.head.appendChild(f);
@@ -32,7 +34,7 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#cardapio">Pular para o cardápio</a>
+<a class="skip" href="#cardapio" data-txt="pular">Pular para o cardápio</a>
 <!-- Fundo opcional com fotos do ambiente (config: fundoAmbiente) -->
 <div class="fundo" data-fundo aria-hidden="true" hidden></div>
 
@@ -40,12 +42,12 @@
   <a href="#topo" class="nav-logo" data-nome></a>
   <button class="menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-principal"><span></span></button>
   <nav aria-label="Principal" id="menu-principal">
-    <a href="#casa">A casa</a>
-    <a href="#cardapio">Cardápio</a>
-    <a href="#ambiente">Ambiente</a>
-    <a href="#visite">Visite</a>
+    <a href="#casa" data-txt="navCasa">A casa</a>
+    <a href="#cardapio" data-txt="navCardapio">Cardápio</a>
+    <a href="#ambiente" data-txt="navAmbiente">Ambiente</a>
+    <a href="#visite" data-txt="navVisite">Visite</a>
   </nav>
-  <a class="btn btn-sm" data-wa target="_blank" rel="noopener">Reservar</a>
+  <a class="btn btn-sm" data-wa target="_blank" rel="noopener" data-txt="botaoNav">Reservar</a>
 </header>
 
 <main>
@@ -60,8 +62,9 @@
         <p class="prova" data-prova hidden></p>
       </div>
       <div class="hero-cta">
-        <a class="btn" data-wa target="_blank" rel="noopener">Reservar pelo WhatsApp</a>
-        <a class="link" href="#cardapio">Ver o cardápio</a>
+        <a class="btn" data-wa target="_blank" rel="noopener" data-txt="botaoWa">Reservar pelo WhatsApp</a>
+        <a class="link" data-ifood target="_blank" rel="noopener" hidden>Pedir no iFood</a>
+        <a class="link" href="#cardapio" data-txt="verCardapio">Ver o cardápio</a>
       </div>
     </div>
   </section>
@@ -88,7 +91,7 @@
 
   <section class="cardapio" id="cardapio">
     <div class="cardapio-head">
-      <h2>Cardápio</h2>
+      <h2 data-txt="tituloCardapio">Cardápio</h2>
       <div class="tabs" role="tablist" aria-label="Categorias do cardápio" data-tabs></div>
     </div>
     <div class="cardapio-lista" data-menu></div>
@@ -96,7 +99,7 @@
   </section>
 
   <section class="ambiente" id="ambiente">
-    <h2>O salão</h2>
+    <h2 data-txt="tituloAmbiente">O salão</h2>
     <div class="galeria" data-galeria></div>
   </section>
 
@@ -114,19 +117,20 @@
   </section>
 
   <section class="servicos">
-    <h2>Além da mesa</h2>
+    <h2 data-txt="tituloServicos">Além da mesa</h2>
     <dl class="servicos-lista" data-servicos></dl>
   </section>
 
   <section class="visite" id="visite">
     <div class="visite-info">
-      <h2>Venha jantar</h2>
+      <h2 data-txt="tituloVisite">Venha jantar</h2>
       <address>
         <span data-endereco></span><br><span data-cidade></span>
       </address>
       <table class="horarios" data-horarios><caption class="sr">Horário de funcionamento</caption></table>
       <div class="visite-links">
-        <a class="btn" data-wa target="_blank" rel="noopener">Reservar pelo WhatsApp</a>
+        <a class="btn" data-wa target="_blank" rel="noopener" data-txt="botaoWa">Reservar pelo WhatsApp</a>
+        <a class="link" data-ifood target="_blank" rel="noopener" hidden>Pedir no iFood</a>
         <a class="link" data-ig target="_blank" rel="noopener"></a>
         <a class="link" data-rota target="_blank" rel="noopener">Como chegar</a>
       </div>
